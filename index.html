@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mystery Gift</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#080910;
+ color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ overflow:hidden;
+ display:grid;
+ place-items:center;
+}
+
+#main{
+ text-align:center;
+ padding:25px;
+ width:100%;
+ max-width:450px;
+}
+
+.tag{
+ color:#ff3855;
+ letter-spacing:5px;
+ font-size:11px;
+ margin-bottom:20px;
+}
+
+h1{
+ font-size:32px;
+ margin-bottom:12px;
+}
+
+.desc{color:#888;font-size:14px}
+
+.gift{
+ width:210px;
+ margin:35px auto;
+ cursor:pointer;
+ filter:drop-shadow(0 0 25px #ff174455);
+ animation:float 2s infinite ease-in-out;
+}
+
+@keyframes float{
+ 50%{transform:translateY(-12px)}
+}
+
+.gift svg{width:100%;overflow:visible}
+
+.lid{
+ transform-origin:50% 100%;
+ transition:transform .8s cubic-bezier(.2,.8,.2,1);
+}
+
+.open .lid{
+ transform:translate(-30px,-80px) rotate(-35deg);
+}
+
+.btn{
+ background:linear-gradient(135deg,#ff3150,#b90028);
+ color:white;border:0;border-radius:12px;
+ padding:17px 35px;font-weight:bold;
+ font-size:14px;letter-spacing:2px;
+ cursor:pointer;
+ box-shadow:0 8px 30px #ff174444;
+}
+
+.btn:active{transform:scale(.95)}
+
+#scare{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:10;
+ background:#000;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+}
+
+#scare img{
+ width:100%;
+ height:100%;
+ position:absolute;
+ object-fit:cover;
+ animation:zoom .35s ease-out;
+}
+
+@keyframes zoom{
+ from{transform:scale(.1);opacity:0}
+ to{transform:scale(1.1);opacity:1}
+}
+
+.flash{
+ position:absolute;inset:0;
+ background:red;
+ opacity:0;
+ pointer-events:none;
+ animation:flash .2s 3;
+}
+
+@keyframes flash{
+ 50%{opacity:.3}
+}
+
+#scareText{
+ position:absolute;
+ bottom:8%;
+ text-align:center;
+ font-size:30px;
+ font-weight:1000;
+ color:white;
+ text-shadow:0 0 15px red;
+ animation:shake .08s infinite;
+}
+
+@keyframes shake{
+ 0%{transform:translate(3px,2px)}
+ 50%{transform:translate(-3px,-2px)}
+ 100%{transform:translate(2px,-3px)}
+}
+
+#exit{
+ position:absolute;
+ top:15px;
+ right:15px;
+ z-index:15;
+ padding:10px 15px;
+ background:#222;
+ border:1px solid #555;
+ border-radius:8px;
+ color:white;
+}
+</style>
+</head>
+
+<body>
+
+<main id="main">
+ <div class="tag">SPECIAL DELIVERY</div>
+ <h1>A Gift For You.</h1>
+ <p class="desc">A mysterious present has arrived...</p>
+
+ <div class="gift" id="gift" onclick="openGift()">
+ <svg viewBox="0 0 220 220" fill="none">
+  <defs>
+   <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#ff536d"/>
+    <stop offset="1" stop-color="#9c002d"/>
+   </linearGradient>
+   <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#ffe58a"/>
+    <stop offset="1" stop-color="#d99a22"/>
+   </linearGradient>
+  </defs>
+
+  <ellipse cx="110" cy="195" rx="75" ry="12" fill="#ff3150" opacity=".2"/>
+
+  <rect x="35" y="90" width="150" height="100" rx="9" fill="url(#box)"/>
+  <rect x="96" y="90" width="28" height="100" fill="url(#gold)"/>
+
+  <g class="lid" id="lid">
+   <rect x="25" y="70" width="170" height="30" rx="7" fill="#ff3150"/>
+   <rect x="96" y="70" width="28" height="30" fill="url(#gold)"/>
+   <path d="M110 72 C55 10 35 45 75 72 C90 80 105 76 110 72Z"
+    fill="url(#gold)" stroke="#e9b63c" stroke-width="2"/>
+   <path d="M110 72 C165 10 185 45 145 72 C130 80 115 76 110 72Z"
+    fill="url(#gold)" stroke="#e9b63c" stroke-width="2"/>
+  </g>
+
+  <path d="M35 110H185" stroke="#ff9aa9" opacity=".3"/>
+ </svg>
+ </div>
+
+ <button class="btn" onclick="openGift()">OPEN YOUR GIFT</button>
+ <p class="desc" style="margin-top:20px">Tap to reveal your surprise.</p>
+</main>
+
+<div id="scare">
+ <button id="exit" onclick="closeScare()">EXIT</button>
+ <img src="jumpscare.png" alt="Surprise">
+ <div class="flash"></div>
+ <div id="scareText">SURPRISE!!!</div>
+</div>
+
+<audio id="sound" src="jumpscare.mp3" preload="auto"></audio>
+
+<script>
+let opened=false;
+
+function openGift(){
+ if(opened)return;
+ opened=true;
+
+ document.getElementById('gift').classList.add('open');
+
+ setTimeout(()=>{
+  document.getElementById('main').style.display='none';
+
+  const scare=document.getElementById('scare');
+  scare.style.display='flex';
+
+  const sound=document.getElementById('sound');
+  sound.currentTime=0;
+  sound.play().catch(()=>{});
+
+ },750);
+}
+
+function closeScare(){
+ document.getElementById('sound').pause();
+ document.getElementById('scare').style.display='none';
+ document.getElementById('main').style.display='block';
+ document.getElementById('main').innerHTML=
+ '<h1>HAHAHAHA!</h1><p class="desc">It was just a prank 😂</p>';
+}
+</script>
+
+</body>
+</html>
